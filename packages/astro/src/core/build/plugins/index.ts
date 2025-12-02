@@ -9,6 +9,8 @@ import { pluginCSS } from './plugin-css.js';
 import { pluginInternals } from './plugin-internals.js';
 import { pluginManifest } from './plugin-manifest.js';
 import { pluginMiddleware } from './plugin-middleware.js';
+import { pluginPageCss } from './plugin-page-css.js';
+import { pluginPageScripts } from './plugin-page-scripts.js';
 import { pluginPages } from './plugin-pages.js';
 import { pluginPrerender } from './plugin-prerender.js';
 import { pluginRenderers } from './plugin-renderers.js';
@@ -25,10 +27,12 @@ export function registerAllPlugins({ internals, options, register }: AstroBuildP
 	register(pluginActions(options, internals));
 	register(pluginPages(options, internals));
 	register(pluginCSS(options, internals));
+	register(pluginPageCss(options, internals));
 	register(astroHeadBuildPlugin(internals));
 	register(pluginPrerender(options, internals));
 	register(astroConfigBuildPlugin(options, internals));
 	register(pluginScripts(internals));
+	register(pluginPageScripts(options, internals));
 	register(pluginSSR(options, internals));
 	register(pluginChunks());
 }

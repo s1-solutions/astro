@@ -1,0 +1,28 @@
+---
+---
+<html lang="en">
+  <head>
+    <title>About Page</title>
+  </head>
+  <body>
+    <h1>About Page</h1>
+    <p>This is the about page with its own CSS and script bundle.</p>
+    <a href="/">Go to Home</a>
+  </body>
+</html>
+
+<style>
+  h1 {
+    color: green;
+  }
+  body {
+    background-color: #f0f0f0;
+  }
+</style>
+
+<script>
+  console.log('About page script loaded');
+  document.querySelector('h1')?.addEventListener('click', () => {
+    console.log('About h1 clicked');
+  });
+</script>

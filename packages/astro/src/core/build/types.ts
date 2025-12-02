@@ -13,6 +13,14 @@ export type StylesheetAsset =
 	| { type: 'inline'; content: string }
 	| { type: 'external'; src: string };
 
+/** Preload data for Link headers and resource hints */
+export interface PagePreloadData {
+	/** Module scripts to preload (modulepreload) */
+	modules: Set<string>;
+	/** Stylesheets to preload */
+	styles: Set<string>;
+}
+
 /** Public type exposed through the `astro:build:setup` integration hook */
 export interface PageBuildData {
 	key: string;
@@ -20,6 +28,8 @@ export interface PageBuildData {
 	route: RouteData;
 	moduleSpecifier: string;
 	styles: Array<{ depth: number; order: number; sheet: StylesheetAsset }>;
+	/** Preload data for Link headers */
+	preload: PagePreloadData;
 }
 
 export type AllPagesData = Record<ComponentPath, PageBuildData>;

@@ -1,0 +1,41 @@
+So here is the issue. Astro.js made a massive change with commit https://github.com/withastro/astro/commit/e3f02f5fb1cf0dae3c54beb3a4af3dbf3b06abb7 and
+
+  https://github.com/withastro/astro/commit/5dd2d3fde8a138ed611dedf39ffa5dfeeed315f8#diff-e741b21916fb6d560d1d19eb436ec16e87cb59065d6f80dc8499701c4712bb48.
+  In my opinion one for the worse.
+
+  Issues have been opened about it:
+  https://github.com/withastro/astro/issues/13801 but devs seem to ignore.
+  We need to restore this previous behavior.
+
+
+  The scripts required per page should not be scattered throughout the page, the so called experimental inlining is bad for us.
+
+  Ideally the js for each page should be bundled into a single js file so as to minimize critical rendering path.
+  This issue covers some of the changes: https://github.com/withastro/astro/issues/13309#issue-2876393592.
+
+  We are currently using v5 but v3's handling of scripts was far better.
+
+  In addition, since the devs seem not to care much about this, we will be working with our fork of astro from now on so feel free to break hard.
+
+  also, we will never need static rendering of pages. all that we do is ssr.
+
+
+ The hope for us is that when a user visits the one of our pages, the js for all of the components and
+  functionality for that page are in a single file and ideally preloaded with a link header, that way no scrips block rendering or force repaints. the same should happen for css. this is a multi page application where ttfb and lcp
+  are our lifeblood.
+
+  We are currently is a fresh pull of the master Astro.js branch.
+
+  I've culled a lot of files and folders we don't need (though they may still be referenced places), so keep that in mind if you get some confusing errors.
+  Remove tests that are not relevant for our purposes.
+  The only framework intergrations we need are svelte.
+
+
+  Again, we don't need ssg at all. only ssr.
+
+  I developed a fix for Astro v3's failure to inject link preload headers: https://github.com/noboomu/astro-link-preload-header.
+  We need to adapt this for v5. However, that requires the script and css bundling to be restored first.
+
+  GOAL:
+  Restore Astro's previous script and css handling to v3 behavior where each page's scripts and css can be bundles into single files and hoisted to head.
+  Then adapt the link preload header injection to v5.

@@ -20,6 +20,7 @@ import { trackPageData } from './internal.js';
 import { type AstroBuildPluginContainer, createPluginContainer } from './plugin.js';
 import { registerAllPlugins } from './plugins/index.js';
 import { RESOLVED_SSR_MANIFEST_VIRTUAL_MODULE_ID } from './plugins/plugin-manifest.js';
+import { getPageScriptBundleEntries } from './plugins/plugin-page-scripts.js';
 import { ASTRO_PAGE_RESOLVED_MODULE_ID } from './plugins/plugin-pages.js';
 import { RESOLVED_RENDERERS_MODULE_ID } from './plugins/plugin-renderers.js';
 import { RESOLVED_SSR_VIRTUAL_MODULE_ID } from './plugins/plugin-ssr.js';
@@ -75,11 +76,15 @@ export async function viteBuild(opts: StaticBuildOptions) {
 		.map((r) => r.clientEntrypoint)
 		.filter((a) => typeof a === 'string') as string[];
 
+	// Get per-page script bundles for bundled script loading
+	const pageScriptBundles = getPageScriptBundleEntries(internals);
+
 	const clientInput = new Set([
 		...internals.discoveredHydratedComponents.keys(),
 		...internals.discoveredClientOnlyComponents.keys(),
 		...rendererClientEntrypoints,
-		...internals.discoveredScripts,
+		// Use per-page bundles instead of individual scripts when available
+		...(pageScriptBundles.size > 0 ? pageScriptBundles : internals.discoveredScripts),
 	]);
 
 	if (settings.scripts.some((script) => script.stage === 'page')) {

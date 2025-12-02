@@ -45,6 +45,7 @@ export function collectPagesData(opts: CollectPagesDataOptions): CollectPagesDat
 				route,
 				moduleSpecifier: '',
 				styles: [],
+				preload: { modules: new Set(), styles: new Set() },
 			};
 
 			if (settings.buildOutput === 'static') {
@@ -65,6 +66,7 @@ export function collectPagesData(opts: CollectPagesDataOptions): CollectPagesDat
 			route,
 			moduleSpecifier: '',
 			styles: [],
+			preload: { modules: new Set(), styles: new Set() },
 		};
 	}
 

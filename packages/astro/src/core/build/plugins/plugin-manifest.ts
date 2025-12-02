@@ -225,8 +225,18 @@ function buildManifest(
 			});
 		}
 
-		// may be used in the future for handling rel=modulepreload, rel=icon, rel=manifest etc.
-		const links: [] = [];
+		// Populate links with preload data for scripts and styles
+		const links: string[] = [];
+
+		// Add modulepreload for page scripts
+		for (const modulePath of pageData.preload.modules) {
+			links.push(prefixAssetPath(modulePath));
+		}
+
+		// Add preload for merged CSS
+		for (const stylePath of pageData.preload.styles) {
+			links.push(prefixAssetPath(stylePath));
+		}
 
 		const styles = pageData.styles
 			.sort(cssOrder)

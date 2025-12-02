@@ -73,6 +73,12 @@ export interface BuildInternals {
 	discoveredScripts: Set<string>;
 
 	/**
+	 * A reverse mapping from page keys to their associated scripts.
+	 * Built from pagesByScriptId for efficient per-page script bundling.
+	 */
+	scriptsByPageKey: Map<string, Set<string>>;
+
+	/**
 	 * Map of propagated module ids (usually something like `/Users/...blog.mdx?astroPropagatedAssets`)
 	 * to a set of stylesheets that it uses.
 	 */
@@ -109,6 +115,7 @@ export function createBuildInternals(): BuildInternals {
 		pagesByViteID: new Map(),
 		pagesByClientOnly: new Map(),
 		pagesByScriptId: new Map(),
+		scriptsByPageKey: new Map(),
 
 		propagatedStylesMap: new Map(),
 
@@ -122,6 +129,14 @@ export function createBuildInternals(): BuildInternals {
 		astroActionsEntryPoint: undefined,
 		middlewareEntryPoint: undefined,
 	};
+}
+
+/**
+ * Gets all scripts associated with a page by its key.
+ * Returns an empty set if no scripts are found.
+ */
+export function getScriptsForPage(internals: BuildInternals, pageKey: string): Set<string> {
+	return internals.scriptsByPageKey.get(pageKey) ?? new Set();
 }
 
 export function trackPageData(
@@ -159,6 +174,7 @@ export function trackClientOnlyPageDatas(
 
 /**
  * Tracks scripts to the pages they are associated with.
+ * Populates both pagesByScriptId (script → pages) and scriptsByPageKey (page → scripts).
  */
 export function trackScriptPageDatas(
 	internals: BuildInternals,
@@ -166,6 +182,7 @@ export function trackScriptPageDatas(
 	scriptIds: string[],
 ) {
 	for (const scriptId of scriptIds) {
+		// Forward mapping: script → pages
 		let pageDataSet: Set<PageBuildData>;
 		if (internals.pagesByScriptId.has(scriptId)) {
 			pageDataSet = internals.pagesByScriptId.get(scriptId)!;
@@ -174,6 +191,16 @@ export function trackScriptPageDatas(
 			internals.pagesByScriptId.set(scriptId, pageDataSet);
 		}
 		pageDataSet.add(pageData);
+
+		// Reverse mapping: page → scripts (for per-page bundling)
+		let scriptsForPage: Set<string>;
+		if (internals.scriptsByPageKey.has(pageData.key)) {
+			scriptsForPage = internals.scriptsByPageKey.get(pageData.key)!;
+		} else {
+			scriptsForPage = new Set<string>();
+			internals.scriptsByPageKey.set(pageData.key, scriptsForPage);
+		}
+		scriptsForPage.add(scriptId);
 	}
 }
 

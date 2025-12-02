@@ -74,7 +74,8 @@
     },
     "./errors": "./dist/core/errors/userError.js",
     "./middleware": "./dist/core/middleware/index.js",
-    "./virtual-modules/*": "./dist/virtual-modules/*"
+    "./virtual-modules/*": "./dist/virtual-modules/*",
+    "./integrations/preload-headers": "./dist/integrations/preload-headers/index.js"
   },
   "bin": {
     "astro": "astro.js"
